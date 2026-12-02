@@ -4,7 +4,7 @@ import { Row, Col, Form, Button, Alert } from 'react-bootstrap';
 const initialState = {
 	name: '',
 	phone: '',
-	numberGuest: 0,
+	numberGuest: '',
 	smoking: false,
 	dateBook: '',
 	specialRequests: '',
@@ -27,8 +27,8 @@ class BookingForm extends Component {
 		lastBooking: null,
 	};
 
-	handleChange = (e) => {
-		const { name, value, type, checked } = e.target;
+	handleChange = (formControl) => {
+		const { name, value, type, checked } = formControl.target;
 		this.setState((prevState) => ({
 			booking: {
 				...prevState.booking, // lascia invariati gli altri campi
@@ -39,6 +39,10 @@ class BookingForm extends Component {
 
 	handleSubmit = (e) => {
 		e.preventDefault();
+        if (this.state.booking.numberGuest === '') {
+            alert('Il numero di spiti non può essere vuoto!');
+            return;
+        }
 		const newBooking = {
 			...this.state.booking,
 			dateBook: formatDate(this.state.booking.dateBook),
@@ -48,7 +52,7 @@ class BookingForm extends Component {
 	};
 
 	render() {
-		const { booking, lastBooking } = this.state;
+		const { booking, lastBooking } = this.state; // Destrutturazione dello stato
 
 		return (
 			<Row className='justify-content-center mt-3' id='booking'>
@@ -60,7 +64,7 @@ class BookingForm extends Component {
 							<Form.Control
 								type='text'
 								name='name'
-								value={booking.name}
+								value={booking.name} // Equivale a this.state.booking.name
 								onChange={this.handleChange}
 								placeholder='Nome del titolare della prenotazione'
 								required
@@ -71,7 +75,7 @@ class BookingForm extends Component {
 							<Form.Control
 								type='tel'
 								name='phone'
-								value={booking.phone}
+								value={booking.phone} // Equivale a this.state.booking.phone
 								onChange={this.handleChange}
 								placeholder='Numero di telefono'
 								required
@@ -84,6 +88,7 @@ class BookingForm extends Component {
 								value={booking.numberGuest}
 								onChange={this.handleChange}
 							>
+                                <option value='' selected></option>
 								{[1, 2, 3, 4, 5, 6, 7].map((n) => (
 									<option key={n} value={n}>
 										{n}
