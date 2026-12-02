@@ -4,6 +4,7 @@ import Footer from './components/fixedComponents/Footer';
 import Navigation from './components/fixedComponents/navigation';
 import Welcome from './components/fixedComponents/welcome';
 import MenuShow from './components/MenuShow';
+import MenuSearch from './components/MenuSearch';
 
 function App() {
 	return (
@@ -12,6 +13,7 @@ function App() {
 			<Welcome />
 			<Container as='main'>
 				<MenuShow />
+				<MenuSearch />
 			</Container>
 			<Footer />
 		</>

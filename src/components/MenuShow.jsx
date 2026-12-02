@@ -11,7 +11,7 @@ class MenuShow extends Component {
 		return (
 			<Row className='justify-content-center mt-3'>
 				<Col sm={12} md={8} lg={6}>
-					<Carousel
+					<Carousel interval={2000}
 						onSlide={(index) =>
 							this.setState({ activeItem: menu[index] })
 						}
