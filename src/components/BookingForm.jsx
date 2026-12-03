@@ -17,10 +17,10 @@ const minDate = () => {
 	return d.toISOString().slice(0, 16);
 };
 
-const formatDate = (dateValue) => {
-	const [anno, mese, giorno] = dateValue.split('T')[0].split('-');
-	return `${giorno}/${mese}/${anno}`;
-};
+// const formatDate = (dateValue) => {
+// 	const [anno, mese, giorno] = dateValue.split('T')[0].split('-');
+// 	return `${giorno}/${mese}/${anno}`;
+// };
 
 class BookingForm extends Component {
 	state = {

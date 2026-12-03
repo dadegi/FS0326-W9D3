@@ -6,6 +6,7 @@ import Welcome from './components/fixedComponents/welcome';
 import MenuShow from './components/MenuShow';
 import MenuSearch from './components/MenuSearch';
 import BookingForm from './components/BookingForm';
+import BookingList from './components/BookingList';
 
 function App() {
 	return (
@@ -17,6 +18,8 @@ function App() {
 				<MenuSearch />
 				<hr />
 				<BookingForm />
+				<hr />
+				<BookingList />
 			</Container>
 			<Footer />
 		</>
