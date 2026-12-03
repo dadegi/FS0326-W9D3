@@ -1,12 +1,13 @@
 import { Component } from 'react';
-import { Row, Col, Form, Button, Alert } from 'react-bootstrap';
+import { Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
+import { APIURL } from '../assets/data/api';
 
 const initialState = {
 	name: '',
 	phone: '',
-	numberGuest: '',
+	numberOfPeople: '',
 	smoking: false,
-	dateBook: '',
+	dateTime: '',
 	specialRequests: '',
 };
 
@@ -25,6 +26,8 @@ class BookingForm extends Component {
 	state = {
 		booking: initialState,
 		lastBooking: null,
+		isLoading: false,
+		fetchError: null,
 	};
 
 	handleChange = (formControl) => {
@@ -37,22 +40,36 @@ class BookingForm extends Component {
 		}));
 	};
 
-	handleSubmit = (e) => {
+	handleSubmit = async (e) => {
 		e.preventDefault();
-        if (this.state.booking.numberGuest === '') {
-            alert('Il numero di spiti non può essere vuoto!');
-            return;
-        }
-		const newBooking = {
-			...this.state.booking,
-			dateBook: formatDate(this.state.booking.dateBook),
-		};
-		console.log('Prenotazione:', newBooking); // Al posto del console.log ci andrebbe la chiamata alla fetch POST
-		this.setState({ lastBooking: newBooking, booking: initialState });
+		if (this.state.booking.numberOfPeople === '') {
+			alert('Il numero di ospiti non può essere vuoto!');
+			return;
+		}
+		this.setState({ isLoading: true, fetchError: null });
+		try {
+			const response = await fetch(APIURL, {
+				method: 'POST',
+				headers: { 'Content-type': 'application/json' },
+				body: JSON.stringify({
+					...this.state.booking,
+					numberOfPeople: Number(this.state.booking.numberOfPeople),
+				}),
+			});
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			const newBooking = await response.json();
+			console.log(newBooking);
+			this.setState({ lastBooking: newBooking, booking: initialState });
+		} catch (err) {
+			this.setState({ fetchError: err.message });
+			console.log(err.message);
+		} finally {
+			this.setState({ isLoading: false });
+		}
 	};
 
 	render() {
-		const { booking, lastBooking } = this.state; // Destrutturazione dello stato
+		const { booking, lastBooking, isLoading, fetchError } = this.state; // Destrutturazione dello stato
 
 		return (
 			<Row className='justify-content-center mt-3' id='booking'>
@@ -81,14 +98,14 @@ class BookingForm extends Component {
 								required
 							/>
 						</Form.Group>
-						<Form.Group className='mb-3' controlId='numberGuest'>
+						<Form.Group className='mb-3' controlId='numberOfPeople'>
 							<Form.Label>Numero di ospiti</Form.Label>
 							<Form.Select
-								name='numberGuest'
-								value={booking.numberGuest}
+								name='numberOfPeople'
+								value={booking.numberOfPeople}
 								onChange={this.handleChange}
 							>
-                                <option value='' selected></option>
+								<option value=''></option>
 								{[1, 2, 3, 4, 5, 6, 7].map((n) => (
 									<option key={n} value={n}>
 										{n}
@@ -105,13 +122,13 @@ class BookingForm extends Component {
 								onChange={this.handleChange}
 							/>
 						</Form.Group>
-						<Form.Group className='mb-3' controlId='dateBook'>
+						<Form.Group className='mb-3' controlId='dateTime'>
 							<Form.Label>Data della prenotazione</Form.Label>
 							<Form.Control
 								type='datetime-local'
-								name='dateBook'
+								name='dateTime'
 								min={minDate()}
-								value={booking.dateBook}
+								value={booking.dateTime}
 								onChange={this.handleChange}
 								required
 							/>
@@ -129,15 +146,31 @@ class BookingForm extends Component {
 								onChange={this.handleChange}
 							/>
 						</Form.Group>
-						<Button variant='primary' type='submit'>
-							INVIA
+						<Button
+							variant='primary'
+							type='submit'
+							disabled={isLoading}
+						>
+							{isLoading ? (
+								<>
+									<Spinner
+										animation='border'
+										size='sm'
+										role='status'
+										className='me-2'
+									/>
+									Invio in corso...
+								</>
+							) : (
+								'INVIA'
+							)}
 						</Button>
 					</Form>
 
 					{/* Anteprima dello stato */}
 					<p className='mt-3 small text-body-secondary'>
 						Stato attuale: {booking.name || '-'},{' '}
-						{booking.numberGuest} ospiti,{' '}
+						{booking.numberOfPeople} ospiti,{' '}
 						{booking.smoking ? 'fumatori' : ''}
 					</p>
 
@@ -145,7 +178,13 @@ class BookingForm extends Component {
 						<Alert variant='success'>
 							Prenotazione registrata a nome di{' '}
 							<strong>{lastBooking.name}</strong> per{' '}
-							{lastBooking.numberGuest} persone.
+							{lastBooking.numberOfPeople} persone. Premi "Aggiorna"
+							nella lista per visualizzarla.
+						</Alert>
+					)}
+					{fetchError && (
+						<Alert variant='danger'>
+							Prenotazione non salvata: {fetchError}
 						</Alert>
 					)}
 				</Col>
